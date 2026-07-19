@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link workspace · Trimora</title>
+    <link rel="stylesheet" href="/input.css">
+</head>
+<body>
+    <main class="site-shell dashboard">
+        <header class="site-header">
+            <a class="brand" href="/" aria-label="Trimora dashboard"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.5 13.5 13.5 10.5M7.2 16.8l-1 .9a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0M16.8 7.2l1-.9a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"/></svg></span>Trimora</a>
+            <div class="header-actions"><% if (locals.user && locals.user.profile) { %><div class="header-user"><span>Your workspace</span><img class="avatar" src="<%= locals.user.profile %>" alt="Your profile photo"></div><% } %><form action="/user/logout" method="POST"><button class="logout-button" type="submit">Log out</button></form></div>
+        </header>
+
+        <section class="dashboard-hero">
+            <p class="eyebrow">Link workspace</p>
+            <h1>Shorten a link. Share it everywhere.</h1>
+            <p>Turn long destinations into clean, memorable links and keep an eye on every visit in one place.</p>
+        </section>
+        <section class="shorten-card" aria-label="Shorten a new link">
+            <form action="/url" method="POST" class="shorten-form">
+                <input type="url" name="url" placeholder="Paste a long URL here…" aria-label="Long URL" required>
+                <button class="primary-button" type="submit">Shorten URL <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+            </form>
+        </section>
+
+        <% if (locals.error) { %><div class="alert alert-error dashboard-alert" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg><%= locals.error %></div><% } %>
+        <% if (locals.url) { %><section class="result-card"><div><p class="result-label"><%= locals.data === 'url already shortned' ? 'Existing short link' : 'Your short link is ready' %></p><a class="result-url" href="/url/<%= locals.url.shortId %>"><%= locals.url.shortId %></a></div><a class="text-link" href="/url/<%= locals.url.shortId %>">Open link</a></section><% } %>
+
+        <section class="url-section">
+            <div class="section-heading"><div><h2>Your links</h2><p>Every shortened URL and its current visit count.</p></div><% if (locals.allUrls) { %><span class="url-count"><%= locals.allUrls.length %> total</span><% } %></div>
+            <% if (locals.allUrls && locals.allUrls.length) { %>
+            <div class="table-wrap"><table class="url-table"><thead><tr><th>#</th><th>Destination</th><th>Short link</th><th>Visits</th><th>Action</th></tr></thead><tbody>
+                <% locals.allUrls.forEach((item, index) => { %><tr><td class="serial"><%= index + 1 %></td><td class="actual-url" title="<%= item.url %>"><%= item.url %></td><td><a class="short-link" href="/url/<%= item.shortId %>"><%= item.shortId %></a></td><td><span class="visits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><%= item.visitHistory.length %></span></td><td><button type="button" class="delete-button deleteBtn" data-id="<%= item.shortId %>">Delete</button></td></tr><% }) %>
+            </tbody></table></div>
+            <% } else if (locals.allUrls) { %><div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.5 13.5 13.5 10.5M7.2 16.8l-1 .9a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0M16.8 7.2l1-.9a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"/></svg></div><h3>No links yet</h3><p>Paste your first destination into the field above to create a short link.</p></div><% } %>
+        </section>
+    </main>
+    <script>
+        document.querySelectorAll('.deleteBtn').forEach((button) => {
+            button.addEventListener('click', async (event) => {
+                event.preventDefault();
+                const response = await fetch(`/admin/${button.dataset.id}`, { method: 'DELETE', headers: { 'content-type': 'application/json' } });
+                if (response.status === 204) { alert('url deleted successfully'); location.reload(); } else { alert('failed to delete'); }
+            });
+        });
+    </script>
+</body>
+</html>
